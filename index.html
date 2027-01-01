@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تشغيل سيرفر اتيرنوس 24 ساعة</title>
+<meta name="claude:search" content="Arabic control panel for a Minecraft bot. Enter a bot name, server address and port, then follow a console. Has dark mode, ten languages and a side menu.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5fc;--card:#fff;--ink:#181a36;--mute:#62657f;--line:#dfe0ef;--green:#5b46e0;--deep:#1b1f4b}
+body.dark{--bg:#0e0f1f;--card:#181a30;--ink:#ecedfa;--mute:#9fa2c0;--line:#2c2f4d;--green:#8b7bff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:1rem/1.6 "IBM Plex Sans Arabic",sans-serif;transition:background .4s}
+[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--deep);color:#fff;font-weight:700}
+button{font:600 1rem "IBM Plex Sans Arabic",sans-serif;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:11px 16px;transition:.2s}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0002}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb530}
+.main{background:var(--green);border-color:var(--green);color:#fff}
+header button{background:none;border:0;color:#fff;font-size:1.4rem;padding:0 6px}
+nav{display:flex;gap:18px;overflow-x:auto;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;border-radius:0;background:none;padding:12px 2px;white-space:nowrap;border-bottom:3px solid transparent;color:var(--mute)}
+nav button.on{color:var(--ink);border-bottom-color:var(--green)}
+main{max-width:620px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.view>*{animation:up .5s backwards}.view>:nth-child(2){animation-delay:.1s}.view>:nth-child(3){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.hero{background:linear-gradient(150deg,var(--deep),#12804a);color:#fff;border:0;padding:36px 22px}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 10px}h2{margin:0 0 10px;font-size:1.25rem}
+.hero .main{width:100%;background:#fff;color:#0b3a24;margin-top:16px}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:10px}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;direction:ltr}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}.two{grid-template-columns:1fr 1fr}
+#err{color:#d9534f;margin:6px 0 0;min-height:1.6em}
+.term{background:#0b0c1c;border-radius:16px;overflow:hidden}
+.bar{padding:10px 14px;background:#1b1e3a}
+#dot{display:block;width:10px;height:10px;border-radius:50%;background:#66756c;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+#log{height:220px;overflow:auto;padding:12px 14px;color:#cfd6ff;font:.82rem/1.9 monospace;white-space:pre-wrap}
+.item{display:block;width:100%;text-align:start;margin-bottom:10px}
+.item div{display:flex;justify-content:space-between;gap:8px}
+.item small{color:var(--green)}
+.item p{margin:8px 0 0;font-weight:400;color:var(--mute)}
+.back{margin-top:6px}
+select{display:block;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto}
+.stats{display:flex;justify-content:space-around;text-align:center}.stats b{display:block;font-size:1.3rem;color:var(--green)}
+#side{position:fixed;inset:0 auto 0 0;z-index:9;width:260px;overflow-y:auto;padding:18px;background:var(--card);box-shadow:8px 0 30px #0004;transform:translateX(-110%);visibility:hidden;transition:.3s}
+#side.open{transform:none;visibility:visible}
+#side>button{display:block;width:100%;margin-top:20px}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}#list button{padding:7px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{background:linear-gradient(135deg,#1b1f4b,#5b46e0 70%,#9b5de5);color:#fff;border-radius:24px;padding:40px 22px;text-align:center}
+.hero .main{width:100%;margin-top:18px;background:#ffb530;border-color:#ffb530;color:#241a00}
+.steps{list-style:none;counter-reset:n;padding:0}
+.steps li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.steps b{display:block;color:var(--green)}.steps b::before{content:counter(n) ". "}
+summary{cursor:pointer;font-weight:700}details li{margin-top:6px}
+</style></head><body>
+<header><span id="title" dir="auto"></span><button id="menu" aria-label="القائمة">☰</button></header>
+<nav><button class="on" data-p="home" data-k="الرئيسية"></button><button data-p="pro" data-k="بريميوم"></button><button data-p="opts" data-k="الخيارات"></button><button data-p="help" data-k="المساعدة"></button></nav>
+<aside id="side"><button id="close" data-k="إغلاق"></button><label style="margin-top:18px"><span data-k="حسابك"></span><input id="user" maxlength="20" dir="auto"></label><button id="lang" data-k="اللغات"></button><div id="list" hidden></div><button id="dark"></button></aside>
+<main>
+<div class="view" data-s="home">
+ <section class="hero"><h1>بوتك يدخل سيرفرك بضغطة</h1><p>اكتب الاسم والايبي والبورت، ويدخل البوت سيرفرك.</p><p>زوار اليوم: <b id="visits">...</b></p><button class="main" id="begin" data-k="بدء"></button></section>
+ <ol class="steps"><li><b>شغّل سيرفرك</b>من موقع أترنوس</li><li><b>عبّي البيانات</b>اسم البوت والايبي والبورت</li><li><b>تابع الكونسل</b>يوضح الدخول والخروج وسببه</li></ol>
+</div>
+<div class="view" data-s="bot" hidden>
+ <section class="card"><label><span data-k="أضف اسم البوت"></span><input id="name" maxlength="16" placeholder="MyBot"></label>
+ <div class="row"><label><span data-k="أضف ايبي سيرفرك"></span><input id="host" placeholder="name.aternos.me"></label><label><span data-k="أضف بورت سيرفرك"></span><input id="port" inputmode="numeric" placeholder="25565"></label></div>
+ <div class="row two"><button class="main" id="go" data-k="دخّل البوت"></button><button id="halt" data-k="أوقف البوت"></button></div><p id="err" role="alert"></p></section>
+ <section class="card stats"><div><b id="up">00:00:00</b><small>مدة التشغيل</small></div><div><b id="ins">0</b><small>دخول</small></div><div><b id="outs">0</b><small>خروج</small></div></section>
+ <div class="row two"><button id="copy">نسخ الكونسل</button><button id="wipe">مسح الكونسل</button></div><br>
+ <section class="term" dir="rtl"><div class="bar"><i id="dot"></i></div><div id="log" aria-live="polite"></div></section>
+ <button class="back" data-k="رجوع"></button>
+</div>
+<div class="view" data-s="pro" hidden><h2 data-k="نسخة بريميوم"></h2><section class="card"><label>لون الكونسل<select id="color"><option value="#cfd6ff">بنفسجي فاتح</option><option value="#ffffff">أبيض</option><option value="#7fd4ff">أزرق</option><option value="#ffd479">ذهبي</option></select></label><label><input type="checkbox" id="sound"> صوت تنبيه عند دخول أو خروج البوت</label></section><button class="back" data-k="رجوع"></button></div>
+<div class="view" data-s="opts" hidden><h2 data-k="الخيارات"></h2><section class="card"><label>حركة البوت<select id="move"><option value="jump">قفز</option><option value="walk">مشي</option><option value="none">بدون</option></select></label><label>رسالة تلقائية<input id="msg" maxlength="100" dir="auto"></label><label>كل كم دقيقة<input id="every" type="number" min="1" max="120" value="10"></label><label>إيقاف تلقائي بعد (ساعات، 0 = بدون)<input id="hours" type="number" min="0" max="24" value="0"></label><label><input type="checkbox" id="fast"> إعادة اتصال سريعة</label></section><button class="back" data-k="رجوع"></button></div>
+<div class="view" data-s="help" hidden><details class="card"><summary>1. وش هذا الموقع؟</summary><ol><li>يدخّل بوت (لاعب آلي) لسيرفر ماين كرافت جافا على أترنوس.</li></ol></details><details class="card"><summary>2. تجهيز السيرفر</summary><ol><li>سجل دخول في أترنوس وأنشئ سيرفر Java.</li><li>من Options فعّل خيار Cracked.</li><li>اضغط Start وانتظر لين يصير Online.</li></ol></details><details class="card"><summary>3. الايبي والبورت</summary><ol><li>في صفحة السيرفر اضغط Connect.</li><li>الايبي مثل name.aternos.me.</li><li>البورت هو الأرقام اللي جنبه.</li></ol></details><details class="card"><summary>4. دخول البوت</summary><ol><li>اضغط بدء.</li><li>اكتب اسم إنجليزي من 3 إلى 16 حرف.</li><li>اكتب الايبي والبورت واضغط دخّل البوت.</li></ol></details><details class="card"><summary>5. لو ما دخل</summary><ol><li>تأكد أن السيرفر Online وأن Cracked مفعّل.</li><li>تأكد من البورت لأنه ممكن يتغير.</li><li>لو الخطأ عن الإصدار، اختر إصدار أقدم شوي.</li><li>لو السيرفر فيه whitelist أضف اسم البوت.</li></ol></details><details class="card"><summary>6. تنبيه مهم</summary><ol><li>أترنوس يمنع بوتات AFK، وممكن يوقف السيرفر أو الحساب.</li></ol></details><button class="back" data-k="رجوع"></button></div>
+</main>
+<script>
+const $ = i => document.getElementById(i), all = s => document.querySelectorAll(s)
+const K = "لوحة تحكم البوت|تشغيل سيرفر اتيرنوس 24 ساعة|بدء|الرئيسية|بريميوم|الخيارات|المساعدة|أضف اسم البوت|أضف ايبي سيرفرك|أضف بورت سيرفرك|دخّل البوت|أوقف البوت|نسخة بريميوم|قريباً|رجوع|إغلاق|حسابك|الوضع الداكن|الوضع الفاتح|معاينة للتصميم، بدون اتصال بالسيرفر|اللغات|عدة بوتات|أولوية إعادة الاتصال|أسماء ملونة|إشعارات على الجوال|رسائل تلقائية|جدولة التشغيل|حركة البوت|تغيير اللغة|البوت ما يدخل؟|من وين أجيب البورت؟|شغّل السيرفر أول، وفعّل خيار Cracked.|من زر Connect في صفحة سيرفرك.|تدخّل أكثر من بوت لسيرفرك في نفس الوقت.|البوت يرجع للسيرفر أسرع لو طلع.|تميّز اسم كل بوت بلون في الكونسل.|يوصلك تنبيه لما البوت يدخل أو يطلع.|البوت يرسل رسالة في الشات كل فترة تحددها.|تحدد الوقت اللي يدخل ويطلع فيه البوت.|تختار كيف يتحرك البوت، مثل القفز أو المشي.|تحوّل الموقع بين العربي والإنجليزي.".split('|'), D = {"en": ["Bot panel", "Run Aternos server 24 hours", "Start", "Home", "Premium", "Options", "Help", "Bot name", "Server IP", "Server port", "Join bot", "Stop bot", "Premium", "Soon", "Back", "Close", "Your account", "Dark mode", "Light mode", "Design preview, no server connection", "Languages", "Multiple bots", "Priority reconnect", "Colored names", "Phone alerts", "Auto messages", "Scheduling", "Bot movement", "Change language", "Bot not joining?", "Where is the port?", "Start the server and enable Cracked.", "From the Connect button on your server page.", "Join with several bots at once.", "The bot rejoins faster.", "A color for each bot name.", "Alerts when the bot joins or leaves.", "The bot sends chat messages.", "Set join and leave times.", "Choose how the bot moves.", "Switch the site language."], "fr": ["Panneau du bot", "Serveur Aternos 24 h", "Démarrer", "Accueil", "Premium", "Options", "Aide", "Nom du bot", "IP du serveur", "Port du serveur", "Connecter", "Arrêter", "Premium", "Bientôt", "Retour", "Fermer", "Votre compte", "Mode sombre", "Mode clair", "Aperçu, sans connexion au serveur", "Langues", "Plusieurs bots", "Reconnexion prioritaire", "Noms colorés", "Alertes mobiles", "Messages auto", "Planification", "Mouvements", "Changer de langue", "Le bot n’entre pas ?", "Où est le port ?", "Lancez le serveur et activez Cracked.", "Bouton Connect de la page du serveur.", "Plusieurs bots en même temps.", "Le bot revient plus vite.", "Une couleur par bot.", "Alerte à l’entrée ou la sortie.", "Le bot écrit dans le chat.", "Choisissez les horaires.", "Choisissez ses mouvements.", "Changez la langue du site."], "es": ["Panel del bot", "Servidor Aternos 24 horas", "Empezar", "Inicio", "Premium", "Opciones", "Ayuda", "Nombre del bot", "IP del servidor", "Puerto", "Meter bot", "Parar bot", "Premium", "Pronto", "Volver", "Cerrar", "Tu cuenta", "Modo oscuro", "Modo claro", "Vista previa, sin conexión", "Idiomas", "Varios bots", "Reconexión prioritaria", "Nombres de color", "Avisos al móvil", "Mensajes automáticos", "Horarios", "Movimiento", "Cambiar idioma", "¿El bot no entra?", "¿Dónde está el puerto?", "Enciende el servidor y activa Cracked.", "Botón Connect en tu servidor.", "Varios bots a la vez.", "El bot vuelve más rápido.", "Un color por bot.", "Aviso al entrar o salir.", "El bot escribe en el chat.", "Elige cuándo entra y sale.", "Elige cómo se mueve.", "Cambia el idioma."], "tr": ["Bot paneli", "Aternos sunucusu 24 saat", "Başla", "Ana sayfa", "Premium", "Seçenekler", "Yardım", "Bot adı", "Sunucu IP", "Sunucu portu", "Botu sok", "Botu durdur", "Premium", "Yakında", "Geri", "Kapat", "Hesabın", "Koyu mod", "Açık mod", "Önizleme, sunucu bağlantısı yok", "Diller", "Çoklu bot", "Öncelikli bağlanma", "Renkli adlar", "Telefon bildirimi", "Otomatik mesaj", "Zamanlama", "Bot hareketi", "Dil değiştir", "Bot girmiyor mu?", "Port nerede?", "Sunucuyu aç ve Cracked seç.", "Sunucu sayfasındaki Connect düğmesi.", "Aynı anda birkaç bot.", "Bot daha hızlı döner.", "Her bota bir renk.", "Giriş çıkışta bildirim.", "Bot sohbete yazar.", "Giriş çıkış saatini seç.", "Hareket şeklini seç.", "Site dilini değiştir."], "de": ["Bot-Panel", "Aternos-Server 24 Stunden", "Start", "Startseite", "Premium", "Optionen", "Hilfe", "Bot-Name", "Server-IP", "Server-Port", "Bot verbinden", "Bot stoppen", "Premium", "Bald", "Zurück", "Schließen", "Dein Konto", "Dunkelmodus", "Hellmodus", "Vorschau ohne Serververbindung", "Sprachen", "Mehrere Bots", "Schneller verbinden", "Farbige Namen", "Handy-Meldungen", "Auto-Nachrichten", "Zeitplan", "Bot-Bewegung", "Sprache ändern", "Bot kommt nicht rein?", "Wo ist der Port?", "Server starten und Cracked aktivieren.", "Connect-Knopf auf der Serverseite.", "Mehrere Bots gleichzeitig.", "Der Bot kommt schneller zurück.", "Eine Farbe pro Bot.", "Meldung bei Beitritt und Austritt.", "Der Bot schreibt im Chat.", "Zeiten festlegen.", "Bewegung wählen.", "Sprache der Seite ändern."], "ru": ["Панель бота", "Сервер Aternos 24 часа", "Начать", "Главная", "Премиум", "Опции", "Помощь", "Имя бота", "IP сервера", "Порт сервера", "Запустить бота", "Остановить", "Премиум", "Скоро", "Назад", "Закрыть", "Аккаунт", "Тёмная тема", "Светлая тема", "Предпросмотр без подключения", "Языки", "Несколько ботов", "Быстрый перезаход", "Цветные имена", "Уведомления", "Автосообщения", "Расписание", "Движения бота", "Смена языка", "Бот не заходит?", "Где найти порт?", "Запустите сервер и включите Cracked.", "Кнопка Connect на странице сервера.", "Сразу несколько ботов.", "Бот возвращается быстрее.", "Свой цвет каждому боту.", "Уведомление о входе и выходе.", "Бот пишет в чат.", "Время входа и выхода.", "Выбор движений.", "Смена языка сайта."], "zh": ["机器人面板", "Aternos 服务器 24 小时", "开始", "首页", "高级版", "选项", "帮助", "机器人名称", "服务器 IP", "服务器端口", "加入机器人", "停止机器人", "高级版", "即将推出", "返回", "关闭", "你的账户", "深色模式", "浅色模式", "设计预览，未连接服务器", "语言", "多个机器人", "优先重连", "彩色名称", "手机通知", "自动消息", "定时运行", "机器人动作", "更改语言", "机器人进不去？", "端口在哪里？", "先启动服务器并开启 Cracked。", "在服务器页面点击 Connect。", "同时加入多个机器人。", "机器人更快重连。", "每个名称一种颜色。", "进出时通知你。", "机器人定时发消息。", "设置进出时间。", "选择移动方式。", "切换网站语言。"], "hi": ["बॉट पैनल", "Aternos सर्वर 24 घंटे", "शुरू", "होम", "प्रीमियम", "विकल्प", "मदद", "बॉट का नाम", "सर्वर IP", "सर्वर पोर्ट", "बॉट जोड़ें", "बॉट रोकें", "प्रीमियम", "जल्द", "वापस", "बंद करें", "आपका खाता", "डार्क मोड", "लाइट मोड", "झलक, सर्वर से कनेक्शन नहीं", "भाषाएँ", "कई बॉट", "तेज़ दोबारा जुड़ना", "रंगीन नाम", "फ़ोन सूचनाएँ", "ऑटो संदेश", "समय तय करना", "बॉट की चाल", "भाषा बदलें", "बॉट नहीं जुड़ रहा?", "पोर्ट कहाँ है?", "सर्वर चालू करें और Cracked चुनें।", "सर्वर पेज पर Connect बटन।", "एक साथ कई बॉट।", "बॉट जल्दी लौटता है।", "हर बॉट का अलग रंग।", "आने-जाने पर सूचना।", "बॉट चैट में लिखता है।", "आने-जाने का समय चुनें।", "चाल चुनें।", "साइट की भाषा बदलें।"], "ur": ["بوٹ پینل", "ایٹرنوس سرور 24 گھنٹے", "شروع", "ہوم", "پریمیم", "اختیارات", "مدد", "بوٹ کا نام", "سرور آئی پی", "سرور پورٹ", "بوٹ داخل کریں", "بوٹ روکیں", "پریمیم", "جلد", "واپس", "بند کریں", "آپ کا اکاؤنٹ", "ڈارک موڈ", "لائٹ موڈ", "جھلک، سرور سے رابطہ نہیں", "زبانیں", "کئی بوٹ", "جلد دوبارہ رابطہ", "رنگین نام", "فون اطلاعات", "خودکار پیغامات", "وقت بندی", "بوٹ کی حرکت", "زبان بدلیں", "بوٹ داخل نہیں ہو رہا؟", "پورٹ کہاں ہے؟", "سرور چلائیں اور Cracked آن کریں۔", "سرور صفحے پر Connect بٹن۔", "ایک ساتھ کئی بوٹ۔", "بوٹ جلد واپس آتا ہے۔", "ہر بوٹ کا الگ رنگ۔", "آنے جانے پر اطلاع۔", "بوٹ چیٹ میں لکھتا ہے۔", "آنے جانے کا وقت چنیں۔", "حرکت کا انداز چنیں۔", "سائٹ کی زبان بدلیں۔"]}, N = {"ar": "العربية", "en": "English", "fr": "Français", "es": "Español", "tr": "Türkçe", "de": "Deutsch", "ru": "Русский", "zh": "中文", "hi": "हिन्दी", "ur": "اردو"}
+const tr = k => cur === 'ar' ? k : D[cur][K.indexOf(k)] || k
+let cur = 'ar'
+function item (box, title, desc, soon) {
+  const b = document.createElement('button')
+  b.className = 'item'
+  b.innerHTML = '<div><span data-k="' + title + '"></span>' + (soon ? '<small data-k="قريباً"></small>' : '') + '</div><p hidden data-k="' + desc + '"></p>'
+  b.onclick = () => { const p = b.querySelector('p'); p.hidden = !p.hidden }
+  $(box).append(b)
+}
+
+function render () {
+  all('[data-k]').forEach(e => { e.textContent = tr(e.dataset.k) })
+  $('dark').textContent = tr(document.body.classList.contains('dark') ? 'الوضع الفاتح' : 'الوضع الداكن')
+  $('title').textContent = $('user').value.trim() || tr(K[0])
+  document.documentElement.lang = cur
+  document.documentElement.dir = cur === 'ar' || cur === 'ur' ? 'rtl' : 'ltr'
+}
+function show (p) {
+  all('[data-s]').forEach(x => { x.hidden = x.dataset.s !== p })
+  all('nav button').forEach(x => x.classList.toggle('on', x.dataset.p === (p === 'bot' ? 'home' : p)))
+}
+all('nav button').forEach(b => b.onclick = () => show(b.dataset.p))
+all('.back').forEach(b => b.onclick = () => show('home'))
+$('menu').onclick = () => $('side').classList.add('open')
+$('close').onclick = () => $('side').classList.remove('open')
+$('lang').onclick = () => { $('list').hidden = !$('list').hidden }
+Object.entries(N).forEach(([c, n]) => {
+  const b = document.createElement('button')
+  b.textContent = n
+  b.onclick = () => { cur = c; $('list').hidden = true; render() }
+  $('list').append(b)
+})
+function save (k, v) { try { localStorage.setItem(k, v) } catch {} }
+function load (k) { try { return localStorage.getItem(k) || '' } catch { return '' } }
+$('user').value = load('user')
+$('user').oninput = () => { save('user', $('user').value); render() }
+document.body.classList.toggle('dark', !!load('dark'))
+$('dark').onclick = () => { save('dark', document.body.classList.toggle('dark') ? '1' : ''); render() }
+function add (line) {
+  $('log').textContent += line + '\n'
+  $('log').scrollTop = $('log').scrollHeight
+  const c = line.includes('✅') ? '#35e07f' : line.includes('❌') ? '#ff6b5e' : line.includes('⏹') ? '#66756c' : '#f0c24b'
+  $('dot').style.background = c
+  if (line.includes('✅')) { $('ins').textContent++; since = since || Date.now(); beep(880) }
+  if (line.includes('❌') || line.includes('⏹')) { if (line.includes('❌')) { $('outs').textContent++; beep(330) } since = 0 }
+}
+let since = 0, audio, stopper
+function beep (f) {
+  if (!$('sound').checked || !audio) return
+  const o = audio.createOscillator()
+  o.frequency.value = f; o.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.2)
+}
+setInterval(() => {
+  if (since) $('up').textContent = new Date(Date.now() - since).toISOString().slice(11, 19)
+}, 1000)
+$('sound').onchange = () => { audio = audio || new AudioContext() }
+$('wipe').onclick = () => { $('log').textContent = '' }
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('log').textContent); $('copy').textContent = 'تم النسخ' } catch { $('copy').textContent = 'ما قدرنا ننسخ' }
+  setTimeout(() => { $('copy').textContent = 'نسخ الكونسل' }, 1500)
+}
+;['name', 'host', 'port', 'msg', 'every', 'hours', 'move', 'color'].forEach(k => {
+  if (load(k)) $(k).value = load(k)
+  $(k).addEventListener('change', () => save(k, $(k).value))
+})
+$('color').onchange = () => { $('log').style.color = $('color').value }
+$('color').onchange()
+$('go').addEventListener('click', () => {
+  clearTimeout(stopper)
+  const h = Number($('hours').value)
+  if (h > 0) stopper = setTimeout(() => $('halt').click(), h * 3600000)
+})
+render()
+let id = load('botId'), es
+if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); save('botId', id) }
+fetch('/visit?id=' + id).then(r => r.json()).then(j => { $('visits').textContent = j.count }).catch(() => { $('visits').textContent = '-' })
+$('begin').onclick = () => {
+  show('bot')
+  if (es) return
+  es = new EventSource('/events?id=' + id)
+  es.addEventListener('reset', () => { $('log').textContent = ''; $('ins').textContent = 0; $('outs').textContent = 0; since = 0 })
+  es.onmessage = e => add(JSON.parse(e.data))
+}
+async function post (url, data) {
+  $('err').textContent = ''
+  try {
+    const r = await fetch(url + '?id=' + id, { method: 'POST', body: JSON.stringify(data || {}) })
+    const j = await r.json()
+    if (j.error) $('err').textContent = j.error
+  } catch { $('err').textContent = 'ما قدرنا نوصل للموقع، جرب مرة ثانية' }
+}
+$('go').onclick = () => post('/start', { name: $('name').value, host: $('host').value, port: $('port').value, move: $('move').value, msg: $('msg').value, every: $('every').value, fast: $('fast').checked })
+$('halt').onclick = () => post('/stop')
+all('[data-s="pro"] .card, [data-s="opts"] .card').forEach(card => {
+  card.querySelectorAll('input, select').forEach(f => {
+    if (f.type === 'checkbox') f.checked = false
+    else f.value = f.id === 'msg' ? '' : f.id === 'hours' ? 0 : f.id === 'every' ? 10 : f.options[0].value
+    f.disabled = true
+  })
+  const b = document.createElement('button')
+  b.className = 'main'
+  b.style.width = '100%'
+  b.textContent = '🔒 ميزة مدفوعة: شراء'
+  b.onclick = () => { b.textContent = 'الشراء قريباً' }
+  card.append(b)
+})
+$('log').style.color = $('color').value
+</script></body></html>
